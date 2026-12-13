@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مراجعة عملية: صفحة تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1d1b2f; --muted:#6b6880; --bg:#f6f4ef; --card:#fff; --line:#e6e2d8;
+    --brand:#11806f; --ok:#1f9d6b; --ok-soft:#e3f6ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  code{font-family:"JetBrains Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 70px}
+  .narrow{max-width:760px}
+  button{font-family:inherit;cursor:pointer}
+
+  header.hero{background:linear-gradient(135deg,#0f3d3a,#11806f 55%,#2bb39a);color:#fff;padding:34px 0 64px;position:relative;overflow:hidden}
+  header.hero::after{content:"{ }";position:absolute;left:10px;bottom:-50px;font-family:"JetBrains Mono",monospace;font-size:190px;opacity:.09;font-weight:700}
+  .tag{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:99px;font-size:13px}
+  h1.title{font-size:clamp(24px,4.5vw,34px);margin:12px 0 4px;font-weight:800}
+  .hero p{margin:0;opacity:.9}
+
+  /* ===== قائمة التمارين ===== */
+  .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin-top:-42px;position:relative;box-shadow:0 10px 30px -18px rgba(10,80,70,.4);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .pbar{flex:1;min-width:160px;height:9px;background:#eceae3;border-radius:99px;overflow:hidden}
+  .pbar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+  .ptxt{font-size:14.5px}
+  .ptxt b{color:var(--ok)}
+  .list{display:grid;gap:12px;margin-top:22px}
+  .item{display:flex;align-items:center;gap:16px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;text-align:start;width:100%;color:var(--ink);transition:.15s}
+  .item:not(.locked):hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 10px 22px -16px rgba(10,80,70,.6)}
+  .item.locked{cursor:not-allowed;opacity:.55;background:#f3f1ec}
+  .num{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;background:#eef7f5;color:var(--brand)}
+  .item.done .num{background:var(--ok);color:#fff}
+  .item.locked .num{background:#e6e3dc;color:#9a968b}
+  .info{flex:1;min-width:0}
+  .info b{font-size:17px;display:block}
+  .info small{color:var(--muted);font-size:13.5px}
+  .thumb{flex:none;width:92px;height:62px;border-radius:9px;overflow:hidden;border:1.5px solid var(--ink);display:flex;flex-direction:column}
+  .thumb .h{height:14px}.thumb .c{flex:1;display:grid;place-items:center;gap:2px;padding:4px}
+  .thumb .c i{display:block;width:44px;height:5px;background:#fff;border:1px solid #9994;border-radius:2px}
+  .thumb .f{height:10px}
+  .state{flex:none;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:#f0eee8;color:var(--muted)}
+  .item.done .state{background:var(--ok-soft);color:var(--ok)}
+  .item.open .state{background:#fff1e6;color:#c25e12}
+  @media(max-width:560px){.thumb{display:none}}
+  .reset-all{display:block;margin:22px auto 0;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline}
+
+  /* ===== صفحة التمرين ===== */
+  .topbar{display:flex;align-items:center;gap:12px;margin:22px 0 14px;flex-wrap:wrap}
+  .back{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:500;color:var(--ink)}
+  .back:hover{border-color:var(--brand);color:var(--brand)}
+  .topbar h2{margin:0;font-size:22px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .stack{display:grid;gap:16px;align-content:start}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h3{margin:0 0 10px;font-size:16px}
+
+  .spec{display:grid;gap:8px}
+  .row{display:flex;align-items:center;gap:10px;font-size:15px;padding:7px 10px;background:#faf9f6;border-radius:10px}
+  .row .k{min-width:110px;font-weight:700}
+  .sw{width:26px;height:26px;border-radius:7px;border:1.5px solid #0002;flex:none}
+  .row code{background:#eef7f5;color:#0d6b5c;padding:1px 7px;border-radius:6px;font-size:13px}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tools small{width:100%;color:var(--muted);font-size:12.5px}
+  .tools code{cursor:pointer;background:#eef7f5;color:#0d6b5c;padding:2px 7px;border-radius:6px;font-size:12.5px;border:1px dashed #a8d9cf}
+  .tools code:hover{background:#d9f2ec}
+
+  .frame-wrap{border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+  .frame-bar{background:#ebe8e1;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);direction:ltr}
+  .frame-bar i{width:9px;height:9px;border-radius:50%;background:#d0ccc2;display:inline-block}
+  .frame-bar span{margin-left:8px;background:#fff;border-radius:6px;padding:0 10px;flex:1}
+  iframe{display:block;width:100%;height:250px;border:0;background:#fff}
+
+  .ed-tabs{display:flex;gap:4px;direction:ltr}
+  .ed-tab{border:0;background:#2b2940;color:#aaa6c6;padding:7px 14px;border-radius:10px 10px 0 0;font-family:"JetBrains Mono",monospace;font-size:13px}
+  .ed-tab.on{background:#1d1b2f;color:#fff}
+  .ed-tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  textarea.ed{display:block;width:100%;height:380px;resize:vertical;background:#1d1b2f;color:#ece9ff;border:0;border-radius:0 12px 12px 12px;padding:14px;font-family:"JetBrains Mono",Consolas,monospace;font-size:14px;line-height:1.65;direction:ltr;text-align:left;tab-size:2;outline:none;white-space:pre}
+  textarea.ed:focus{box-shadow:0 0 0 3px #2bb39a88}
+  .warn{display:none;margin-top:8px;background:#fff4e5;border:1px solid #ffd4a3;border-radius:10px;padding:7px 12px;font-size:14px}
+  .warn.show{display:block}
+
+  .checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .checks li{display:flex;gap:8px;font-size:14.5px;padding:6px 10px;border-radius:9px;background:#f7f6f2}
+  .checks li::before{content:"○";font-weight:700;color:#b9b4a8;width:16px;text-align:center;flex:none}
+  .checks li.ok{background:var(--ok-soft);color:#0f5d3f}
+  .checks li.ok::before{content:"✓";color:var(--ok)}
+  .win{display:none;margin-top:12px;background:linear-gradient(135deg,#1f9d6b,#2bb39a);color:#fff;border-radius:12px;padding:12px 14px;text-align:center}
+  .win.show{display:block;animation:pop .35s}
+  .win b{display:block;font-size:17px}
+  .win button{margin-top:8px;border:0;background:#fff;color:var(--ok);font-weight:700;border-radius:9px;padding:6px 16px}
+  @keyframes pop{from{transform:scale(.95);opacity:0}}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:500;color:var(--ink)}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  pre.sol{display:none;background:#1d1b2f;color:#e9e6ff;border-radius:12px;padding:12px 14px;font-size:13px;direction:ltr;text-align:left;overflow-x:auto;margin:10px 0 0;line-height:1.6;white-space:pre}
+  pre.sol.show{display:block}
+  pre.sol b{color:#8ee6c0;display:block;margin-top:6px}
+  .example{background:#fff;border:2px solid #9fd8cc;border-radius:18px;padding:16px;margin-top:22px}
+  .ex-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px}
+  .ex-title b{font-size:17px}
+  .ex-title small{width:100%;color:var(--muted);font-size:13.5px}
+  .ex-badge{background:#11806f;color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700}
+  .ex-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+  @media(max-width:820px){.ex-grid{grid-template-columns:1fr}}
+  .ex-code pre{background:#1d1b2f;color:#ece9ff;border-radius:12px;padding:12px 14px;margin:0 0 10px;font-family:"JetBrains Mono",Consolas,monospace;font-size:12.5px;line-height:1.6;direction:ltr;text-align:left;overflow-x:auto}
+  .fname{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600;color:#11806f;direction:ltr;text-align:left;margin-bottom:4px}
+  .ex-res{position:sticky;top:12px}
+  .ex-res .fname{text-align:right;direction:rtl;font-family:inherit}
+  .list-h{font-size:19px;margin:28px 0 0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">مراجعة عملية</span>
+    <h1 class="title">مراجعة عملية: صفحة تسجيل الدخول</h1>
+    <p>نفس الصفحة بألوان ومنصات مختلفة — اختاري أي تمرين وابدئي ✍️</p>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+/* ===================== التمارين: نفس الصفحة بألوان مختلفة ===================== */
+const EXAMPLE = {name:"منصة التدريب التقني", bg:"lightblue", header:"gray", footer:"black"};
+const EX = [
+  {name:"منصة بايت",           bg:"lightgray",   header:"lightblue", footer:"black"},
+  {name:"منصة الحاسوب",        bg:"lightyellow", header:"orange",    footer:"navy"},
+  {name:"منصة المبرمجة",       bg:"lavender",    header:"plum",      footer:"purple"},
+  {name:"منصة الويب",          bg:"honeydew",    header:"lightgreen",footer:"darkgreen"},
+  {name:"منصة التصميم",        bg:"mistyrose",   header:"pink",      footer:"maroon"}
+];
+const AR = {lightblue:"أزرق فاتح",gray:"رمادي",black:"أسود",lightgray:"رمادي فاتح",lightyellow:"أصفر فاتح",orange:"برتقالي",navy:"كحلي",lavender:"بنفسجي فاتح",plum:"خوخي بنفسجي",purple:"بنفسجي",honeydew:"أخضر فاتح جدًا",lightgreen:"أخضر فاتح",darkgreen:"أخضر غامق",mistyrose:"وردي فاتح جدًا",pink:"وردي",maroon:"عنابي",white:"أبيض"};
+
+const START_HTML = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تسجيل الدخول</title>
+
+</head>
+<body>
+
+</body>
+</html>`;
+const solHTML = e => `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تسجيل الدخول</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>تسجيل الدخول</h1>
+  </header>
+
+  <form>
+    <label>الاسم</label>
+    <input type="text"><br><br>
+
+    <label>الرقم</label>
+    <input type="text"><br><br>
+
+    <input type="submit" value="تسجيل الدخول">
+  </form>
+
+  <footer>
+    <p>${e.name}</p>
+  </footer>
+</body>
+</html>`;
+const solCSS = e => `body {
+  background-color: ${e.bg};
+}
+
+header {
+  background-color: ${e.header};
+  text-align: center;
+}
+
+form {
+  text-align: center;
+}
+
+footer {
+  background-color: ${e.footer};
+  color: white;
+  text-align: center;
+}`;
+const TOOLS = ['<link rel="stylesheet" href="style.css">',"<header></header>","<h1></h1>","<form></form>","<label></label>",'<input type="text">','<input type="submit" value="تسجيل الدخول">',"<br>","<footer></footer>","<p></p>",
+  "body { }","header { }","form { }","footer { }","background-color: ;","color: white;","text-align: center;"];
+
+const checksFor = e => c => [
+  ["ملف CSS مربوط بـ <link>", c.linked],
+  ["هيدر فيه h1 «تسجيل الدخول»", c.has("header h1","تسجيل الدخول")],
+  ["نموذج form فيه label «الاسم» و label «الرقم»", c.has("form label","الاسم") && c.has("form label","الرقم")],
+  ["مربعا نص input type=\"text\"", c.qa('form input[type="text"]').length>=2],
+  ["زر submit مكتوب عليه «تسجيل الدخول»", [...c.qa('input[type="submit"]')].some(b=>b.value.trim()==="تسجيل الدخول")],
+  [`فوتر مكتوب فيه «${e.name}»`, c.has("footer p",e.name) || c.has("footer",e.name)],
+  [`خلفية الصفحة ${e.bg}`, c.bg("body",e.bg)],
+  [`خلفية الهيدر ${e.header}`, c.bg("header",e.header)],
+  [`خلفية الفوتر ${e.footer} ونصه white`, c.bg("footer",e.footer) && c.col("footer","white")],
+  ["الهيدر والنموذج والفوتر في المنتصف", c.align("header","center") && c.align("form","center") && c.align("footer","center")]
+];
+
+/* ===================== الحالة ===================== */
+const KEY = "practical-login-review-v2";
+let store = EX.map(()=>({html:START_HTML, css:"", done:false}));
+try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.length===EX.length) store=s; }catch(e){}
+const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} };
+const unlocked = i => true;
+let cur = null, tab = "html", timer;
+
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const escA = s => esc(s).replace(/"/g,"&quot;");
+const noComments = h => h.replace(/<!--[\s\S]*?-->/g,"");
+const isLinked = html => [...noComments(html).matchAll(/<link\b[^>]*>/gi)].some(m=>/rel\s*=\s*["']?stylesheet/i.test(m[0]) && /href\s*=\s*["']?style\.css/i.test(m[0]));
+const NOSUBMIT = `<script>document.addEventListener("submit",e=>e.preventDefault())<\/script>`;
+function build(html, css){
+  let out = html;
+  if(isLinked(html)) out = out.replace(/<link\b[^>]*style\.css[^>]*>/i, `<style>${css}</style>`);
+  return out.includes("</body>") ? out.replace("</body>", NOSUBMIT+"</body>") : out+NOSUBMIT;
+}
+function checker(doc, html){
+  const q=s=>doc.querySelector(s), qa=s=>doc.querySelectorAll(s), W=doc.defaultView;
+  const norm=(prop,val)=>{ const t=doc.createElement("i"); t.style[prop]=val; doc.body.appendChild(t); const v=W.getComputedStyle(t)[prop]; t.remove(); return v; };
+  return { q, qa, linked:isLinked(html),
+    has:(sel,txt)=>[...qa(sel)].some(e=>e.textContent.trim().replace(/\s+/g," ")===txt),
+    bg:(sel,c)=>{const e=q(sel); return !!e && W.getComputedStyle(e).backgroundColor===norm("backgroundColor",c);},
+    col:(sel,c)=>{const e=q(sel); return !!e && W.getComputedStyle(e).color===norm("color",c);},
+    align:(sel,v)=>{const e=q(sel); return !!e && W.getComputedStyle(e).textAlign===v;}
+  };
+}
+
+/* ===================== الشاشة الرئيسية: قائمة التمارين ===================== */
+function home(){
+  cur = null;
+  const n = store.filter(s=>s.done).length;
+  document.getElementById("app").innerHTML = `<div class="narrow" style="margin:0 auto;max-width:980px">
+    <div class="panel"><span class="ptxt">أنجزتِ <b>${n}</b> من ${EX.length}</span><div class="pbar"><i style="width:${n/EX.length*100}%"></i></div>${n===EX.length?'<span>🏆 جاهزة للاختبار!</span>':''}</div>
+    <section class="example">
+      <div class="ex-title"><span class="ex-badge">📘 مثال محلول</span><b>هذا مثال لك عشان تمشين عليه في الحلول الجاية</b>
+        <small>${EXAMPLE.name} · هيدر ${AR[EXAMPLE.header]} · فوتر ${AR[EXAMPLE.footer]} · خلفية ${AR[EXAMPLE.bg]}</small></div>
+      <div class="ex-grid">
+        <div class="ex-code">
+          <div class="fname">index.html</div><pre>${esc(solHTML(EXAMPLE))}</pre>
+          <div class="fname">style.css</div><pre>${esc(solCSS(EXAMPLE))}</pre>
+        </div>
+        <div class="ex-res"><div class="fname" style="color:var(--muted)">النتيجة ⬇</div>
+          <div class="frame-wrap"><div class="frame-bar"><i></i><i></i><i></i><span>index.html</span></div><iframe id="exFrame" title="نتيجة المثال" style="height:300px"></iframe></div></div>
+      </div>
+    </section>
+    <h2 class="list-h">✍️ دورك الحين: التمارين</h2>
+    <div class="list">${EX.map((e,i)=>{
+      const st = store[i].done ? "done" : unlocked(i) ? "open" : "locked";
+      const label = st==="done" ? "✓ مكتمل" : st==="open" ? "ابدئي ←" : "🔒 مقفل";
+      return `<button class="item ${st}" data-go="${i}">
+        <span class="num">${st==="done"?"✓":i+1}</span>
+        <span class="info"><b>تمرين ${i+1}: ${e.name}</b><small>هيدر ${AR[e.header]} · فوتر ${AR[e.footer]} · خلفية ${AR[e.bg]}</small></span>
+        <span class="thumb" style="background:${e.bg}"><span class="h" style="background:${e.header}"></span><span class="c"><i></i><i></i></span><span class="f" style="background:${e.footer}"></span></span>
+        <span class="state">${label}</span></button>`;
+    }).join("")}</div>
+    <button class="reset-all" id="resetAll">مسح التقدم والبدء من جديد</button>
+  </div>`;
+  document.getElementById("exFrame").srcdoc = build(solHTML(EXAMPLE), solCSS(EXAMPLE));
+}
+
+/* ===================== صفحة التمرين ===================== */
+function open(i){
+  cur = i; tab = "html";
+  const e = EX[i], s = store[i];
+  const sw = c => `<span class="sw" style="background:${c}"></span>`;
+  document.getElementById("app").innerHTML = `
+  <div class="topbar"><button class="back" id="back">→ رجوع للتمارين</button><h2>تمرين ${i+1}: ${e.name}</h2></div>
+  <div class="grid">
+    <div class="stack">
+      <div class="card">
+        <h3>🎯 المطلوب: صفحة تسجيل دخول بهذي المواصفات</h3>
+        <div class="spec">
+          <div class="row"><span class="k">عنوان الهيدر</span>تسجيل الدخول</div>
+          <div class="row"><span class="k">النموذج</span>الاسم، الرقم، زر «تسجيل الدخول»</div>
+          <div class="row"><span class="k">نص الفوتر</span>${e.name}</div>
+          <div class="row"><span class="k">خلفية الصفحة</span>${sw(e.bg)}<code>${e.bg}</code></div>
+          <div class="row"><span class="k">لون الهيدر</span>${sw(e.header)}<code>${e.header}</code></div>
+          <div class="row"><span class="k">لون الفوتر</span>${sw(e.footer)}<code>${e.footer}</code> ونصه ${sw("white")}<code>white</code></div>
+          <div class="row"><span class="k">المحاذاة</span>كل شي في المنتصف <code>center</code></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>💻 اكتبي الكود</h3>
+        <div class="ed-tabs">
+          <button class="ed-tab on" data-tab="html"><span class="dot" style="background:#ff8a3d"></span>index.html</button>
+          <button class="ed-tab" data-tab="css"><span class="dot" style="background:#4aa3ff"></span>style.css</button>
+        </div>
+        <textarea class="ed" id="ed" spellcheck="false"></textarea>
+        <div class="warn" id="warn">⚠️ ملف <code>style.css</code> فيه كود لكنه <b>غير مربوط</b> بالصفحة — اكتبي سطر <code>&lt;link&gt;</code> داخل <code>&lt;head&gt;</code>.</div>
+        <div class="actions">
+          <button class="btn" id="btnSol">👀 عرض الحل</button>
+          <button class="btn" id="btnReset">↺ البدء من جديد</button>
+        </div>
+        <pre class="sol" id="sol"><b>index.html</b>${esc(solHTML(e))}\n<b>style.css</b>${esc(solCSS(e))}</pre>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>🖼️ النتيجة المطلوبة</h3>
+        <div class="frame-wrap"><div class="frame-bar"><i></i><i></i><i></i><span>المطلوب</span></div><iframe id="target" title="المطلوب"></iframe></div></div>
+      <div class="card"><h3>👀 نتيجتك</h3>
+        <div class="frame-wrap"><div class="frame-bar"><i></i><i></i><i></i><span>index.html</span></div><iframe id="live" title="نتيجتك"></iframe></div></div>
+      <div class="card"><h3>✅ تحقق تلقائي</h3>
+        <ul class="checks" id="checks"></ul>
+        <div class="win" id="win"><b>🎉 ممتاز! خلّصتِ التمرين</b>${i<EX.length-1?`<button id="nextEx">التمرين التالي ←</button>`:`<button id="backHome">🏆 خلّصتِ كل التمارين</button>`}</div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("target").srcdoc = build(solHTML(e), solCSS(e));
+  document.getElementById("live").onload = runChecks;
+  setEditor(); update();
+  scrollTo({top:0});
+}
+function setEditor(){
+  const ed = document.getElementById("ed");
+  ed.value = store[cur][tab];
+  document.querySelectorAll(".ed-tab").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
+  ed.oninput = ()=>{ store[cur][tab] = ed.value; save(); clearTimeout(timer); timer=setTimeout(update,250); };
+  ed.onkeydown = ev=>{ if(ev.key==="Tab"){ ev.preventDefault(); insert("  "); } };
+}
+function update(){
+  const s = store[cur];
+  document.getElementById("live").srcdoc = build(s.html, s.css);
+  document.getElementById("warn").classList.toggle("show", s.css.trim()!=="" && !isLinked(s.html));
+}
+function runChecks(){
+  if(cur===null) return;
+  const s = store[cur]; let res;
+  try{ res = checksFor(EX[cur])(checker(document.getElementById("live").contentDocument, s.html)); }
+  catch(err){ res = checksFor(EX[cur])({q:()=>null,qa:()=>[],has:()=>false,bg:()=>false,col:()=>false,align:()=>false,linked:false}); }
+  document.getElementById("checks").innerHTML = res.map(([t,ok])=>`<li class="${ok?'ok':''}">${esc(t).replace(/&lt;link&gt;/,"&lt;link&gt;")}</li>`).join("");
+  const all = res.every(r=>r[1]);
+  document.getElementById("win").classList.toggle("show", all);
+  if(all && !s.done){ s.done = true; save(); }
+}
+function insert(text){
+  const ed = document.getElementById("ed");
+  ed.setRangeText(text, ed.selectionStart, ed.selectionEnd, "end"); ed.focus();
+  ed.dispatchEvent(new Event("input"));
+}
+
+document.addEventListener("click", ev=>{
+  const t = ev.target.closest("[data-go],[data-tab],[data-ins],button"); if(!t) return;
+  if(t.dataset.go!==undefined){ const i=+t.dataset.go; if(unlocked(i)) open(i); else alert("خلّصي التمرين اللي قبله أول 🔒"); return; }
+  if(t.dataset.tab){ tab=t.dataset.tab; setEditor(); return; }
+  if(t.dataset.ins!==undefined){
+    const code=t.dataset.ins, isCss=!code.startsWith("<");
+    const want = isCss?"css":"html";
+    if(tab!==want){ tab=want; setEditor(); }
+    insert(code); return;
+  }
+  if(t.id==="back"||t.id==="backHome"){ home(); return; }
+  if(t.id==="nextEx"){ open(cur+1); return; }
+  if(t.id==="btnSol"){ const p=document.getElementById("sol"); p.classList.toggle("show"); t.textContent=p.classList.contains("show")?"🙈 إخفاء الحل":"👀 عرض الحل"; return; }
+  if(t.id==="btnReset"){ if(confirm("تمسحين الكود وتبدئين التمرين من جديد؟")){ store[cur].html=START_HTML; store[cur].css=""; save(); setEditor(); update(); } return; }
+  if(t.id==="resetAll"){ if(confirm("تمسحين كل التقدم؟")){ store=EX.map(()=>({html:START_HTML,css:"",done:false})); save(); home(); } }
+});
+
+home();
+</script>
+</body>
+</html>
